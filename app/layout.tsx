@@ -3,6 +3,7 @@ import { Anton, Inter } from "next/font/google";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const display = Anton({
   subsets: ["latin"],
@@ -31,6 +32,7 @@ export default function RootLayout({
         <Nav />
         <main className="max-w-6xl mx-auto px-6">{children}</main>
         <Footer />
+        <SpeedInsights />
       </body>
     </html>
   );
