@@ -7,7 +7,9 @@ import { CheckCircle, XCircle, Loader2 } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import type { Order } from "@/types";
 
-export default function VerifyOrderPage() {
+import { Suspense } from "react";
+
+function VerifyOrderContent() {
   const searchParams = useSearchParams();
   const reference = searchParams.get("reference");
   
@@ -67,5 +69,13 @@ export default function VerifyOrderPage() {
         ) : null}
       </div>
     </div>
+  );
+}
+
+export default function VerifyOrderPage() {
+  return (
+    <Suspense fallback={<p className="py-20 text-center text-muted text-sm">Loading...</p>}>
+      <VerifyOrderContent />
+    </Suspense>
   );
 }

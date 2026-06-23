@@ -77,10 +77,11 @@ export const api = {
     return res.json() as Promise<{ access_token: string; token_type: string }>;
   },
 
-  getProducts: (categoryId?: number, includeInactive?: boolean) => {
+  getProducts: (categoryId?: number, includeInactive?: boolean, searchQuery?: string) => {
     const params = new URLSearchParams();
     if (categoryId) params.append("category_id", categoryId.toString());
     if (includeInactive) params.append("include_inactive", "true");
+    if (searchQuery) params.append("search", searchQuery);
     return request<ProductListItem[]>(`/products/?${params.toString()}`);
   },
 
