@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  border-color: theme("colors.line");
+}
+
+body {
+  color: theme("colors.ink");
+  background-color: theme("colors.cream");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+}
+
+.btn {
+  @apply inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium transition-colors;
+}
+
+.btn-primary {
+  @apply btn bg-ink text-paper hover:opacity-85;
+}
+
+.btn-outline {
+  @apply btn border border-ink text-ink hover:bg-ink hover:text-paper;
+}
+
+.icon-btn {
+  @apply w-9 h-9 rounded-full bg-ink text-paper flex items-center justify-center hover:opacity-85 transition-opacity;
+}
+
+.pill-btn {
+  @apply h-9 px-4 rounded-full bg-ink text-paper flex items-center justify-center gap-2 text-sm font-medium hover:opacity-85 transition-opacity;
+}
+
+.input {
+  @apply w-full border border-line bg-transparent px-3 py-2.5 text-sm focus:outline-none focus:border-ink transition-colors;
+}
