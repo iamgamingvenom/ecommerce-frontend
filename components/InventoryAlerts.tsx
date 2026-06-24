@@ -1,22 +1,48 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { AlertTriangle, AlertCircle } from "lucide-react";
-import type { ProductListItem } from "@/types";
+import type { ProductListItem, Product } from "@/types";
+import { api } from "@/lib/api";
 
 export default function InventoryAlerts({ products }: { products: ProductListItem[] }) {
-  // Find all variants across all products that have low stock (<= 5)
-  const lowStockItems = products.flatMap(p => {
-    return (p.variants || [])
-      .filter(v => v.stock_quantity <= 5)
-      .map(v => ({
-        productName: p.name,
-        productSlug: p.slug,
-        variantSize: v.size,
-        variantColor: v.color,
-        sku: v.sku,
-        stock: v.stock_quantity
-      }));
-  }).sort((a, b) => a.stock - b.stock);
+  const [lowStockItems, setLowStockItems] = useState<any[]>([]);
+
+  useEffect(() => {
+    async function checkStock() {
+      try {
+        const fullProducts = await Promise.all(
+          products.map(p => api.getProduct(p.slug).catch(() => null))
+        );
+        
+        const items = fullProducts
+          .filter((p): p is Product => p !== null)
+          .flatMap(p => 
+            p.variants
+              .filter(v => v.stock_quantity <= 5)
+              .map(v => ({
+                productName: p.name,
+                productSlug: p.slug,
+                variantSize: v.size,
+                variantColor: v.color,
+                sku: v.sku,
+                stock: v.stock_quantity
+              }))
+          )
+          .sort((a, b) => a.stock - b.stock);
+          
+        setLowStockItems(items);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    
+    if (products.length > 0) {
+      checkStock();
+    } else {
+      setLowStockItems([]);
+    }
+  }, [products]);
 
   if (lowStockItems.length === 0) {
     return null;
