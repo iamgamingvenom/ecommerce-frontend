@@ -35,6 +35,7 @@ export default function CartPage() {
     try {
       const updated = await api.removeFromCart(itemId);
       setCart(updated);
+      window.dispatchEvent(new Event("cart-updated"));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Failed to remove item");
     } finally {
@@ -48,6 +49,7 @@ export default function CartPage() {
     try {
       const updated = await api.updateCartItemQuantity(item.id, item.quantity + 1);
       setCart(updated);
+      window.dispatchEvent(new Event("cart-updated"));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Failed to update quantity");
     } finally {
@@ -61,6 +63,7 @@ export default function CartPage() {
     try {
       const updated = await api.updateCartItemQuantity(item.id, item.quantity - 1);
       setCart(updated);
+      window.dispatchEvent(new Event("cart-updated"));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Failed to update quantity");
     } finally {

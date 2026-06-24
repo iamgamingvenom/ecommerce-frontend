@@ -38,6 +38,7 @@ export default function ProductDetail({ product }: { product: Product }) {
       await api.addToCart(selected.id, 1);
       setStatus("added");
       setSuccessMsg("Added to cart.");
+      window.dispatchEvent(new Event("cart-updated"));
     } catch (err) {
       setErrorMsg(err instanceof ApiError ? err.message : "Something went wrong");
       setStatus("error");

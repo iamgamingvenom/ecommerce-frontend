@@ -65,9 +65,18 @@ export const api = {
     const form = new URLSearchParams();
     form.set("username", email);
     form.set("password", password);
+    
+    const headers: Record<string, string> = { "Content-Type": "application/x-www-form-urlencoded" };
+    if (typeof window !== "undefined") {
+      const guestId = localStorage.getItem("guest_id");
+      if (guestId) {
+        headers["X-Guest-ID"] = guestId;
+      }
+    }
+
     const res = await fetch(`${API_URL}/auth/login`, {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      headers,
       body: form.toString(),
     });
     if (!res.ok) {

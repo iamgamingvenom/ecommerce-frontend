@@ -27,12 +27,19 @@ export default function Nav() {
     const isAuth = isLoggedIn();
     setLoggedIn(isAuth);
     
-    api.getCart()
-      .then((cart) => {
-        const count = cart.items.reduce((acc, item) => acc + item.quantity, 0);
-        setCartCount(count);
-      })
-      .catch(() => setCartCount(0));
+    const fetchCart = () => {
+      api.getCart()
+        .then((cart) => {
+          const count = cart.items.reduce((acc, item) => acc + item.quantity, 0);
+          setCartCount(count);
+        })
+        .catch(() => setCartCount(0));
+    };
+
+    fetchCart();
+
+    window.addEventListener("cart-updated", fetchCart);
+    return () => window.removeEventListener("cart-updated", fetchCart);
   }, [pathname]);
 
   // Close menu when pathname changes
