@@ -4,10 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import type { ProductListItem } from "@/types";
+import WishlistButton from "./WishlistButton";
 
 export default function ProductCard({ product }: { product: ProductListItem }) {
   return (
     <div className="w-full group relative">
+      <WishlistButton productId={product.id} variant="icon" />
       <Link href={`/products/${product.slug}`} className="block">
         <div className="bg-stone h-64 md:h-80 relative overflow-hidden transition-opacity hover:opacity-90">
           {product.image_url ? (

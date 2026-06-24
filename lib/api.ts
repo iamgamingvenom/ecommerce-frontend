@@ -232,6 +232,36 @@ export const api = {
       { method: "POST", body: JSON.stringify(data) },
       true
     ),
+
+  listAdminOrders: () => request<Order[]>("/admin/orders", {}, true),
+
+  updateOrderStatus: (orderId: number, status: string) =>
+    request<Order>(
+      `/admin/orders/${orderId}/status`,
+      { method: "PATCH", body: JSON.stringify({ status }) },
+      true
+    ),
+
+  getReviews: (slug: string) => request<any[]>(`/products/${slug}/reviews`),
+
+  createReview: (productId: number, data: { rating: number; comment: string }) =>
+    request<any>(
+      `/products/${productId}/reviews`,
+      { method: "POST", body: JSON.stringify(data) },
+      true
+    ),
+
+  getWishlist: () => request<any[]>("/wishlist", {}, true),
+
+  addToWishlist: (productId: number) =>
+    request<any>(
+      "/wishlist",
+      { method: "POST", body: JSON.stringify({ product_id: productId }) },
+      true
+    ),
+
+  removeFromWishlist: (itemId: number) =>
+    request(`/wishlist/${itemId}`, { method: "DELETE" }, true),
 };
 
 export { ApiError };

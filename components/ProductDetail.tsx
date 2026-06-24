@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import { isLoggedIn } from "@/lib/auth";
 import type { Product } from "@/types";
+import ProductReviews from "./ProductReviews";
+import WishlistButton from "./WishlistButton";
 
 export default function ProductDetail({ product }: { product: Product }) {
   const router = useRouter();
@@ -71,6 +73,7 @@ export default function ProductDetail({ product }: { product: Product }) {
   }
 
   return (
+    <>
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-10 py-10 pb-20">
       <div className="bg-stone aspect-square relative">
         {selected?.image_url && (
@@ -101,15 +104,21 @@ export default function ProductDetail({ product }: { product: Product }) {
                 const variant = product.variants.find((v) => v.size === size && v.color === selected?.color)
                   ?? product.variants.find((v) => v.size === size);
                 const active = variant?.size === selected?.size;
+                const outOfStock = variant ? variant.stock_quantity === 0 : false;
+                
                 return (
                   <button
                     key={size}
-                    onClick={() => handleSizeSelect(size)}
-                    className={`text-sm px-4 py-2 border ${
+                    onClick={() => !outOfStock && handleSizeSelect(size)}
+                    disabled={outOfStock}
+                    className={`text-sm px-4 py-2 border relative overflow-hidden ${
                       active ? "border-ink bg-ink text-paper" : "border-line"
-                    }`}
+                    } ${outOfStock ? "opacity-50 cursor-not-allowed bg-stone" : "hover:border-ink transition-colors"}`}
                   >
                     {size}
+                    {outOfStock && (
+                      <span className="absolute top-1/2 left-0 w-full h-[1px] bg-ink/40 -rotate-12" />
+                    )}
                   </button>
                 );
               })}
@@ -122,16 +131,23 @@ export default function ProductDetail({ product }: { product: Product }) {
             <p className="text-xs tracking-wide2 text-muted mb-2.5">COLOR</p>
             <div className="flex gap-2 flex-wrap">
               {colors.map((color) => {
+                const variant = product.variants.find((v) => v.size === selected?.size && v.color === color);
                 const active = color === selected?.color;
+                const outOfStock = variant ? variant.stock_quantity === 0 : false;
+                
                 return (
                   <button
                     key={color}
-                    onClick={() => handleColorSelect(color)}
-                    className={`text-sm px-4 py-2 border ${
+                    onClick={() => !outOfStock && handleColorSelect(color)}
+                    disabled={outOfStock}
+                    className={`text-sm px-4 py-2 border relative overflow-hidden ${
                       active ? "border-ink bg-ink text-paper" : "border-line"
-                    }`}
+                    } ${outOfStock ? "opacity-50 cursor-not-allowed bg-stone" : "hover:border-ink transition-colors"}`}
                   >
                     {color}
+                    {outOfStock && (
+                      <span className="absolute top-1/2 left-0 w-full h-[1px] bg-ink/40 -rotate-12" />
+                    )}
                   </button>
                 );
               })}
@@ -149,13 +165,17 @@ export default function ProductDetail({ product }: { product: Product }) {
           <p className="text-sm text-muted mb-4">Out of stock</p>
         ) : null}
 
-        <button
-          onClick={handleAddToCart}
-          disabled={!selected || selected.stock_quantity === 0 || status === "loading"}
-          className="btn-primary w-full sm:w-auto disabled:opacity-40"
-        >
-          {status === "loading" ? "Adding..." : status === "added" ? "Added to cart" : "Add to cart"}
-        </button>
+        <div className="flex gap-4">
+          <button
+            onClick={handleAddToCart}
+            disabled={!selected || selected.stock_quantity === 0 || status === "loading"}
+            className="btn-primary flex-1 disabled:opacity-40"
+          >
+            {status === "loading" ? "Adding..." : status === "added" ? "Added to cart" : "Add to cart"}
+          </button>
+          
+          <WishlistButton productId={product.id} />
+        </div>
 
         {successMsg ? <p className="text-sm text-muted mt-3">{successMsg}</p> : null}
 
@@ -164,5 +184,8 @@ export default function ProductDetail({ product }: { product: Product }) {
         )}
       </div>
     </div>
+    
+    <ProductReviews productSlug={product.slug} productId={product.id} />
+    </>
   );
 }

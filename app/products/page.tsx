@@ -45,15 +45,22 @@ export default async function ProductsPage({
             <button type="submit" className="hidden">Search</button>
           </form>
 
-          <h2 className="font-bold text-sm mb-4">Filters</h2>
-          <div className="space-y-4">
-            {['Size', 'Availability', 'Category', 'Colors', 'Price Range', 'Collections', 'Tags', 'Ratings'].map((filter) => (
-              <div key={filter} className="border-b border-line pb-4">
-                <button className="flex items-center justify-between w-full text-sm font-medium hover:text-muted transition-colors">
-                  {filter}
-                  <ChevronDown size={16} className="text-muted" />
-                </button>
-              </div>
+          <h2 className="font-bold text-sm mb-4">Categories</h2>
+          <div className="space-y-2 mb-8 border-b border-line pb-6">
+            <Link 
+              href={`/products${searchString ? `?search=${searchString}` : ''}`}
+              className={`block text-sm py-1 transition-colors ${!selectedCategoryId ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}
+            >
+              All Categories
+            </Link>
+            {categories.map((cat) => (
+              <Link 
+                key={cat.id} 
+                href={`/products?category=${cat.id}${searchString ? `&search=${searchString}` : ''}`}
+                className={`block text-sm py-1 transition-colors ${selectedCategoryId === cat.id ? 'font-bold text-ink' : 'text-muted hover:text-ink'}`}
+              >
+                {cat.name}
+              </Link>
             ))}
           </div>
         </aside>

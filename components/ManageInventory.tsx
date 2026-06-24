@@ -6,6 +6,7 @@ import { api, ApiError } from "@/lib/api";
 import type { Category, ProductListItem } from "@/types";
 import EditCategoryModal from "./EditCategoryModal";
 import EditProductModal from "./EditProductModal";
+import InventoryAlerts from "./InventoryAlerts";
 
 export default function ManageInventory({
   categories,
@@ -65,6 +66,8 @@ export default function ManageInventory({
   return (
     <div className="space-y-12">
       {error && <p className="text-sm text-red-700 bg-red-50 p-3 rounded">{error}</p>}
+
+      <InventoryAlerts products={products} />
 
       <section>
         <h2 className="font-display text-2xl mb-4">CATEGORIES</h2>

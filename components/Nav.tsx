@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Menu, User, LogOut, Search, Play, X } from "lucide-react";
 import { isLoggedIn, clearToken } from "@/lib/auth";
 import { api } from "@/lib/api";
@@ -12,6 +12,16 @@ export default function Nav() {
   const pathname = usePathname();
   const [cartCount, setCartCount] = useState(0);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const router = useRouter();
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      router.push(`/products?search=${encodeURIComponent(searchQuery.trim())}`);
+      setSearchQuery("");
+    }
+  };
 
   useEffect(() => {
     const isAuth = isLoggedIn();
@@ -56,9 +66,14 @@ export default function Nav() {
               Shop
             </Link>
             {loggedIn && (
+              <>
               <Link href="/orders" className="hover:opacity-60 transition-opacity">
                 Orders
               </Link>
+              <Link href="/wishlist" className="hover:opacity-60 transition-opacity">
+                Wishlist
+              </Link>
+              </>
             )}
             <Link href="/about" className="hover:opacity-60 transition-opacity">
               About Us
@@ -78,9 +93,18 @@ export default function Nav() {
 
         {/* Right Side: Icons & Cart */}
         <div className="flex items-center justify-end gap-3 flex-1">
-          <button className="icon-btn" aria-label="Search">
-            <Search size={16} aria-hidden="true" />
-          </button>
+          <form onSubmit={handleSearch} className="flex items-center relative">
+            <input 
+              type="text" 
+              placeholder="Search..." 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="bg-transparent text-sm w-20 sm:w-32 lg:w-48 px-2 py-1 focus:outline-none border-b border-transparent focus:border-line transition-all placeholder:text-transparent focus:placeholder:text-muted sm:placeholder:text-muted"
+            />
+            <button type="submit" className="icon-btn absolute right-0" aria-label="Search">
+              <Search size={16} aria-hidden="true" />
+            </button>
+          </form>
           
           <Link href="/cart" className="pill-btn" aria-label="Cart">
             Cart <span className="w-5 h-5 bg-paper text-ink rounded-full flex items-center justify-center text-xs font-bold">{cartCount}</span>
@@ -131,7 +155,10 @@ export default function Nav() {
               <Link href="/" className="hover:text-muted transition-colors py-1 border-b border-line/30 uppercase text-sm font-semibold">Home</Link>
               <Link href="/products" className="hover:text-muted transition-colors py-1 border-b border-line/30 uppercase text-sm font-semibold">Shop</Link>
               {loggedIn && (
+                <>
                 <Link href="/orders" className="hover:text-muted transition-colors py-1 border-b border-line/30 uppercase text-sm font-semibold">Orders</Link>
+                <Link href="/wishlist" className="hover:text-muted transition-colors py-1 border-b border-line/30 uppercase text-sm font-semibold">Wishlist</Link>
+                </>
               )}
               <Link href="/about" className="hover:text-muted transition-colors py-1 border-b border-line/30 uppercase text-sm font-semibold">About Us</Link>
               <Link href="/contact" className="hover:text-muted transition-colors py-1 border-b border-line/30 uppercase text-sm font-semibold">Contact Us</Link>

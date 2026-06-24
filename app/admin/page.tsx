@@ -10,6 +10,7 @@ import ManageHomepage from "@/components/ManageHomepage";
 import ManageCustomers from "@/components/ManageCustomers";
 import MediaPickerModal from "@/components/MediaPickerModal";
 import ManagePagesCMS from "@/components/ManagePagesCMS";
+import ManageOrders from "@/components/ManageOrders";
 
 export default function AdminPage() {
   const router = useRouter();
@@ -21,7 +22,7 @@ export default function AdminPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<ProductListItem[]>([]);
 
-  const [activeTab, setActiveTab] = useState<"add" | "manage" | "cms" | "customers" | "pages_cms">("customers");
+  const [activeTab, setActiveTab] = useState<"add" | "manage" | "cms" | "customers" | "pages_cms" | "orders">("orders");
 
   const loadData = () => {
     Promise.all([api.listCategories(), api.getProducts(undefined, true)])
@@ -99,6 +100,12 @@ export default function AdminPage() {
           >
             CUSTOMERS
           </button>
+          <button 
+            onClick={() => setActiveTab("orders")}
+            className={`pb-4 text-sm tracking-wide2 font-medium ${activeTab === "orders" ? 'text-ink border-b-2 border-ink' : 'text-muted hover:text-ink'}`}
+          >
+            ORDERS
+          </button>
         </div>
 
         {loadError ? <p className="text-sm text-red-700 mt-3">{loadError}</p> : null}
@@ -133,6 +140,8 @@ export default function AdminPage() {
         <ManageHomepage />
       ) : activeTab === "pages_cms" ? (
         <ManagePagesCMS />
+      ) : activeTab === "orders" ? (
+        <ManageOrders />
       ) : (
         <ManageCustomers currentUser={currentUser} />
       )}
